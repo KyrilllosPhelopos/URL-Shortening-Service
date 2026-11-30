@@ -15,6 +15,8 @@
 	<description>URL Shortening Service</description>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Newer Testcontainers needed for Docker Engine 29+ (min API 1.44) -->
+		<testcontainers.version>1.21.4</testcontainers.version>
 		<maven.compiler.proc>full</maven.compiler.proc>
 	</properties>
 	<dependencies>
