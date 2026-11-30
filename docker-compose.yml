@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shorten_url
+      POSTGRES_USER: shortener
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shortener}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shortener -d shorten_url"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/shorten_url
+      DB_USERNAME: shortener
+      DB_PASSWORD: ${DB_PASSWORD:-shortener}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

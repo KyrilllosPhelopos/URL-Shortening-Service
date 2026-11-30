@@ -1,5 +1,10 @@
 # URL Shortening Service
 
+![CI](https://github.com/KyrilllosPhelopos/URL-Shortening-Service/actions/workflows/ci.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+
 A REST API that shortens long URLs into short, unique codes, tracks how often each link is accessed, and redirects visitors back to the original page.
 
 Inspired by the [Roadmap.sh URL Shortening Service project](https://roadmap.sh/projects/url-shortening-service).
@@ -25,7 +30,8 @@ Inspired by the [Roadmap.sh URL Shortening Service project](https://roadmap.sh/p
 | Database   | PostgreSQL (Neon)                 |
 | Validation | Bean Validation (Jakarta)         |
 | Build      | Maven (Maven Wrapper)             |
-| Testing    | JUnit 5, Mockito, AssertJ         |
+| Testing    | JUnit 5, Mockito, AssertJ, Testcontainers |
+| Ops        | Docker, Docker Compose, GitHub Actions CI |
 | Boilerplate| Lombok                            |
 
 ## Project Structure
@@ -60,20 +66,28 @@ src/main/java/com/urlshortener
 
 ## Getting Started
 
-### 1. Configure the database
+### Quick start with Docker Compose
 
-Connection details live in `src/main/resources/application.properties`. The database password is read from the `DB_PASSWORD` environment variable so no secrets are committed:
-
-```properties
-spring.datasource.url=jdbc:postgresql://<host>:5432/<database>?sslmode=require
-spring.datasource.username=<username>
-spring.datasource.password=${DB_PASSWORD}
+```bash
+docker compose up --build
 ```
 
-Set the environment variable before starting the app:
+This starts PostgreSQL and the API on `http://localhost:8080`. No local JDK is needed.
+
+### 1. Configure the database
+
+All connection settings are read from environment variables, so no credentials are committed:
+
+| Variable      | Default                                       |
+|---------------|-----------------------------------------------|
+| `DB_URL`      | `jdbc:postgresql://localhost:5432/shorten_url` |
+| `DB_USERNAME` | `shortener`                                   |
+| `DB_PASSWORD` | none (required)                               |
 
 ```bash
 # Linux / macOS
+export DB_URL="jdbc:postgresql://<host>:5432/<database>?sslmode=require"
+export DB_USERNAME="<username>"
 export DB_PASSWORD="your-password"
 
 # Windows (PowerShell)
@@ -94,7 +108,7 @@ The API starts at `http://localhost:8080`.
 ### 3. Build & test
 
 ```bash
-./mvnw clean test          # run unit + API tests
+./mvnw clean test          # unit, web-layer and Testcontainers repository tests (Docker required)
 ./mvnw clean package       # build a JAR into target/
 java -jar target/url-shortener-0.0.1-SNAPSHOT.jar
 ```
